@@ -34,26 +34,30 @@ Répondre à l'utilisateur en français.
     enregistrés sans code-barres.
   - Recherche par nom : expression exacte, puis mots séparés tolérant les fautes.
   - `lib/genres.js` : genres (anglais) des deux bases -> liste en français.
-- `lib/vinyles.js` + `lib/github.js` : lecture de `data/vinyles.json` et écriture par
-  commit via l'API GitHub (le disque de Vercel est en lecture seule).
+- `lib/vinyles.js` + `lib/bd.js` : collection dans une base Postgres **Neon** (table `vinyles`), pour moi
+  seul (pas de comptes). Au premier accès, `lib/bd.js` crée la table et y reprend `data/vinyles.json` ;
+  ensuite ce fichier ne sert plus. Les aperçus Vercel (Preview) ne touchent pas à la base.
+- `lib/github.js` : ancien enregistrement par commit, utilisé seulement sans `DATABASE_URL`.
 
 ## Variables d'environnement (Vercel → Settings → Environment Variables)
 
 - `APP_PIN` : code d'accès pour modifier la collection.
-- `GITHUB_TOKEN` : jeton fine-grained limité au dépôt `vinyles`, Contents: Read and write.
+- `DATABASE_URL` : base Neon (ajoutée par l'intégration Neon : Vercel → Storage).
+- `GITHUB_TOKEN` (inutile une fois Neon branché) : jeton fine-grained limité au dépôt `vinyles`, Contents: Read and write.
 - `DISCOGS_TOKEN` : jeton personnel Discogs (gratuit), fortement conseillé.
 - Facultatif : `GITHUB_REPO` (défaut `zantec28-svg/vinyles`), `GITHUB_BRANCH` (défaut `main`).
 
-## Mettre à jour la collection (data/vinyles.json)
+## Mettre à jour la collection
 
 Depuis l'application : « Modifier » (code), « + Ajouter un vinyle », puis
 « 📷 Scanner le code-barres » (photo du dos du vinyle) ou « 🔍 Chercher l'album »
 (artiste et/ou titre, puis choix dans la liste). Discogs ou MusicBrainz fournit l'artiste, le titre,
 l'année de sortie originale, le label, le genre et la pochette officielle. Les champs
 restent modifiables avant d'enregistrer ; « Ma photo comme pochette » remplace la pochette.
-Chaque enregistrement est un commit sur `main`, qui redéploie l'application (~1 min).
+L'enregistrement est immédiat (pas de redéploiement).
 
-À la main : ajouter un objet dans `data/vinyles.json` :
+Ne pas modifier `data/vinyles.json` à la main : sans effet une fois Neon branché. Format d'un vinyle
+(mêmes champs dans la table) :
 
 ```json
 {

@@ -13,5 +13,6 @@ npm run dev
 Variables d’environnement (Vercel → Settings → Environment Variables) :
 
 - `APP_PIN` : code d’accès pour modifier la collection.
-- `GITHUB_TOKEN` : jeton fine-grained limité à ce dépôt (Contents: Read and write), pour enregistrer la collection.
+- `DATABASE_URL` : base Neon où la collection est enregistrée (ajoutée par l'intégration Neon : Vercel → Storage).
+- `GITHUB_TOKEN` : ancien enregistrement par commit, utilisé seulement si `DATABASE_URL` est absente.
 - `DISCOGS_TOKEN` : jeton personnel Discogs (gratuit, discogs.com → Settings → Developers), pour reconnaître les codes-barres des vinyles.

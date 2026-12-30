@@ -90,7 +90,7 @@ export async function choisir(formData) {
 export async function enregistrerVinyle(_etat, formData) {
   const r = await refus(formData.get("code"));
   if (r) return r;
-  if (!ecritureConfiguree()) return { erreur: "Écriture non configurée sur le serveur (variable GITHUB_TOKEN)." };
+  if (!ecritureConfiguree()) return { erreur: "Écriture non configurée sur le serveur (base Neon : variable DATABASE_URL)." };
 
   const pochette = texte(formData.get("pochette"), 60_000);
   const v = {
@@ -120,7 +120,7 @@ export async function enregistrerVinyle(_etat, formData) {
 export async function retirerVinyle(id, code) {
   const r = await refus(code);
   if (r) return r;
-  if (!ecritureConfiguree()) return { erreur: "Écriture non configurée sur le serveur (variable GITHUB_TOKEN)." };
+  if (!ecritureConfiguree()) return { erreur: "Écriture non configurée sur le serveur (base Neon : variable DATABASE_URL)." };
   try {
     return { ok: true, data: await supprimerVinyle(texte(id, 40)) };
   } catch (e) {

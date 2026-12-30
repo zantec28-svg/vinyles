@@ -13,6 +13,8 @@ const stockage = {
   effacer: () => { try { localStorage.removeItem(CLE); } catch {} },
 };
 
+const defilement = () => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+
 const VIDE = { artiste: "", titre: "", annee: "", label: "", genre: "", notes: "", pochette: "", mbid: "" };
 
 // Charge une photo (fichier) dans un canvas de `cote` px maximum.
@@ -75,6 +77,33 @@ function Pochette({ src, alt }) {
   const [erreur, setErreur] = useState(false);
   if (!src || erreur) return <span className="pochette vide"><Disque /></span>;
   return <img className="pochette" src={src} alt={alt} loading="lazy" onError={() => setErreur(true)} />;
+}
+
+// Platine vue de dessus : le disque choisi dans les étagères tourne dessus.
+function Platine({ vinyle, enLecture, onBasculer }) {
+  return (
+    <div className={enLecture ? "platine joue" : "platine"}>
+      <div className="plateau">
+        {vinyle && (
+          <div className="galette" key={vinyle.id}>
+            <span className="macaron"><Pochette key={vinyle.pochette} src={vinyle.pochette} alt="" /></span>
+          </div>
+        )}
+        <span className="reflet" />
+        <span className="axe" />
+      </div>
+      <svg className="bras" viewBox="0 0 60 220" aria-hidden="true">
+        <rect x="21" y="2" width="18" height="24" rx="3" fill="#3a3a3a" />
+        <path d="M30 20 V150 L16 190" fill="none" stroke="#d9d9d4" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="6" y="184" width="15" height="28" rx="2" fill="#262626" transform="rotate(19 13 198)" />
+        <circle cx="30" cy="42" r="15" fill="#8f8f8a" />
+        <circle cx="30" cy="42" r="8" fill="#e9e9e4" />
+      </svg>
+      <button type="button" className="marche" onClick={onBasculer} disabled={!vinyle} aria-pressed={enLecture}>
+        <i aria-hidden="true" />{enLecture ? "Arrêter" : "Lancer"}
+      </button>
+    </div>
+  );
 }
 
 // `cible` : null pour un nouveau vinyle, sinon le vinyle à modifier.
@@ -234,6 +263,21 @@ export default function Vinyles({ data: initial }) {
   const [canEdit, setCanEdit] = useState(false);
   const [saisie, setSaisie] = useState(null); // null = champ du code fermé
   const [verif, setVerif] = useState(false);
+  const [surPlatine, setSurPlatine] = useState(null); // id du vinyle posé sur la platine
+  const [enLecture, setEnLecture] = useState(false);
+  const haut = useRef(null);
+  const zoneForm = useRef(null);
+
+  // Le formulaire est sous le décor : on y amène l'utilisateur quand il s'ouvre.
+  useEffect(() => {
+    if (ouvert) zoneForm.current?.scrollIntoView({ behavior: defilement(), block: "start" });
+  }, [ouvert]);
+
+  function poser(v) {
+    setSurPlatine(v.id);
+    setEnLecture(true);
+    haut.current?.scrollIntoView({ behavior: defilement(), block: "start" });
+  }
 
   // Code déjà saisi sur cet appareil : on vérifie qu'il est toujours bon.
   useEffect(() => {
@@ -275,6 +319,9 @@ export default function Vinyles({ data: initial }) {
     .filter((v) => !recherche || [v.artiste, v.titre, v.label, v.annee, v.notes].join(" ").toLowerCase().includes(recherche))
     .sort(TRIS[tri][1]);
 
+  // Par défaut, le dernier vinyle ajouté attend sur la platine.
+  const disque = data.find((v) => v.id === surPlatine) || [...data].sort(TRIS.ajout[1])[0];
+
   async function supprimer(v) {
     if (!confirm(`Retirer « ${v.titre} » de ta collection ?`)) return;
     const r = await retirerVinyle(v.id, code);
@@ -285,34 +332,55 @@ export default function Vinyles({ data: initial }) {
   }
 
   return (
-    <div className="wrap">
-      <header>
-        <div>
-          <h1>Mes vinyles</h1>
-          <p>Suivi de ma collection de disques.</p>
+    <>
+      <header className="scene" ref={haut}>
+        <div className="scene-corps">
+          <div className="enseigne">
+            <h1>Mes vinyles</h1>
+            <div className="entete-actions">
+              {canEdit ? (
+                <>
+                  {!ouvert && <button type="button" className="btn primary" onClick={() => setOuvert({ nouveau: true })}>+ Ajouter un vinyle</button>}
+                  <button type="button" className="btn discret" onClick={verrouiller}>Verrouiller</button>
+                </>
+              ) : (
+                <button type="button" className="btn discret" aria-expanded={saisie !== null} onClick={() => { setSaisie(saisie === null ? "" : null); setMsg(""); }}>Modifier</button>
+              )}
+            </div>
+            {saisie !== null && !canEdit && (
+              <form className="code" onSubmit={deverrouiller}>
+                <input type="password" placeholder="Code d’accès" aria-label="Code d’accès" autoComplete="current-password"
+                  value={saisie} onChange={(e) => setSaisie(e.target.value)} autoFocus required />
+                <button type="submit" className="btn primary" disabled={verif}>{verif ? "Vérification…" : "Valider"}</button>
+                {msg && <p role="status">{msg}</p>}
+              </form>
+            )}
+            {disque && (
+              <div className="ecoute" aria-live="polite">
+                <span>Sur la platine</span>
+                <h2>{disque.titre}</h2>
+                <p>{disque.artiste}</p>
+                <small>{[disque.annee, disque.label, disque.genre].filter(Boolean).join(" · ")}</small>
+                {disque.notes && <small>{disque.notes}</small>}
+              </div>
+            )}
+          </div>
+          <div className="arche">
+            <Platine vinyle={disque} enLecture={enLecture && !!disque} onBasculer={() => setEnLecture(!enLecture)} />
+          </div>
         </div>
-        <div className="entete-actions">
-          {canEdit ? (
-            <>
-              {!ouvert && <button type="button" className="btn primary" onClick={() => setOuvert({ nouveau: true })}>+ Ajouter un vinyle</button>}
-              <button type="button" className="btn" onClick={verrouiller}>Verrouiller</button>
-            </>
-          ) : (
-            <button type="button" className="btn" aria-expanded={saisie !== null} onClick={() => { setSaisie(saisie === null ? "" : null); setMsg(""); }}>Modifier</button>
-          )}
-        </div>
+        <section className="meuble" aria-label="Résumé">
+          <div className="stats">
+            {[[data.length, "vinyles"], [artistes, "artistes"], [decennie ? `${decennie}s` : "—", "décennie favorite"], [plusAncien || "—", "le plus ancien"]].map(([n, l]) => (
+              <div className="stat" key={l}><b>{n}</b><span>{l}</span></div>
+            ))}
+          </div>
+        </section>
       </header>
 
-      {saisie !== null && !canEdit && (
-        <form className="code" onSubmit={deverrouiller}>
-          <input type="password" placeholder="Code d’accès" aria-label="Code d’accès" autoComplete="current-password"
-            value={saisie} onChange={(e) => setSaisie(e.target.value)} autoFocus required />
-          <button type="submit" className="btn primary" disabled={verif}>{verif ? "Vérification…" : "Valider"}</button>
-        </form>
-      )}
-
+      <main className="wrap">
       {ouvert && canEdit && (
-        <>
+        <div className="zone-form" ref={zoneForm}>
           <Formulaire
             key={ouvert.nouveau ? "nouveau" : ouvert.id}
             cible={ouvert.nouveau ? null : ouvert}
@@ -323,15 +391,9 @@ export default function Vinyles({ data: initial }) {
           {!ouvert.nouveau && (
             <p className="retirer"><button type="button" className="btn petit danger" onClick={() => supprimer(ouvert)}>Retirer ce vinyle de la collection</button></p>
           )}
-        </>
+        </div>
       )}
-      {msg && <p className="msg-global" role="status">{msg}</p>}
-
-      <section className="stats" aria-label="Résumé">
-        {[[data.length, "vinyles"], [artistes, "artistes"], [decennie ? `${decennie}s` : "—", "décennie favorite"], [plusAncien || "—", "le plus ancien"]].map(([n, l]) => (
-          <div className="stat" key={l}><b>{n}</b><span>{l}</span></div>
-        ))}
-      </section>
+      {msg && saisie === null && <p className="msg-global" role="status">{msg}</p>}
 
       <div className="tools">
         <input type="search" placeholder="Rechercher un artiste, un album…" aria-label="Rechercher" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -352,20 +414,24 @@ export default function Vinyles({ data: initial }) {
       <ul className="bac">
         {liste.map((v) => (
           <li key={v.id} className="disque">
-            <Pochette src={v.pochette} alt={`Pochette de ${v.titre}`} />
+            <button type="button" className="sortir" onClick={() => poser(v)} title="Poser sur la platine" aria-label={`Poser ${v.titre} de ${v.artiste} sur la platine`}>
+              <span className="tranche"><Disque /></span>
+              <Pochette key={v.pochette} src={v.pochette} alt="" />
+            </button>
             <div className="infos">
-              <b>{v.titre}</b>
-              <span>{v.artiste}</span>
+              <b title={v.titre}>{v.titre}</b>
+              <span title={v.artiste}>{v.artiste}</span>
               <small>{[v.annee, v.genre].filter(Boolean).join(" · ")}</small>
             </div>
             {canEdit && <button type="button" className="btn petit modif" title="Modifier" aria-label={`Modifier ${v.artiste} – ${v.titre}`}
-              onClick={() => { setOuvert(v); setMsg(""); window.scrollTo({ top: 0, behavior: "smooth" }); }}>✎</button>}
+              onClick={() => { setOuvert(v); setMsg(""); }}>✎</button>}
           </li>
         ))}
       </ul>
       <div className="empty" hidden={liste.length > 0}>
         {data.length ? "Aucun vinyle ne correspond à cette recherche." : "La collection est vide pour l’instant."}
       </div>
-    </div>
+      </main>
+    </>
   );
 }

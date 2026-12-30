@@ -15,6 +15,9 @@ Répondre à l'utilisateur en français.
 - `app/page.jsx` : la collection, **visible par tous** (même modèle que le Pokédex).
 - `app/Vinyles.jsx` : interface (liste, recherche, tri, filtres, formulaire). Le
   code-barres est lu **dans le navigateur** (détecteur intégré du téléphone, sinon ZXing).
+- `app/vinyles.css` : décor de disquaire des années 70 (mur peint, arche de couleurs,
+  platine, étagères en noyer ; lumière baissée en thème sombre). Toucher une pochette
+  pose le disque sur la platine (animation seulement, aucun son).
 - `app/actions.js` : actions serveur (vérification du code, scan, recherche,
   ajout/modification, suppression). **Chaque action commence par vérifier le code**
   (`refus(code)`) : un visiteur ne peut ni écrire ni solliciter MusicBrainz.

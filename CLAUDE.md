@@ -37,6 +37,9 @@ Répondre à l'utilisateur en français.
 - `lib/vinyles.js` + `lib/bd.js` : collection dans une base Postgres **Neon** (table `vinyles`), pour moi
   seul (pas de comptes). La table est créée si la base est neuve. Sans `DATABASE_URL` et sur les
   aperçus Vercel (Preview), la collection est vide et en lecture seule.
+- `app/export/route.js` : collection en CSV (`/export`, public comme la page). `outils/export-drive.gs` : script
+  Google Apps Script installé dans le compte Google de l'utilisateur, qui la copie sur son Drive le 1er du mois.
+  Garder l'adresse et les noms de colonnes : le script en dépend.
 
 ## Variables d'environnement (Vercel → Settings → Environment Variables)
 

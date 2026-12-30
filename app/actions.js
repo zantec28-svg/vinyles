@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { codeConfigure, codeValide } from "@/lib/code";
 import { discogsConfigure, parCodeBarresDiscogs, rechercherDiscogs } from "@/lib/discogs";
 import { parCodeBarres, parIdentifiant, rechercher } from "@/lib/musicbrainz";
-import { ajouterVinyle, ecritureConfiguree, modifierVinyle, supprimerVinyle } from "@/lib/vinyles";
+import { ajouterVinyle, ecritureConfiguree, enregistrementImmediat, modifierVinyle, supprimerVinyle } from "@/lib/vinyles";
 
 const texte = (v, max = 200) => String(v ?? "").trim().slice(0, max);
 
@@ -111,7 +111,7 @@ export async function enregistrerVinyle(_etat, formData) {
     const data = id
       ? await modifierVinyle(id, v)
       : await ajouterVinyle({ id: randomUUID(), ...v, ajoute: new Date().toISOString().slice(0, 10) });
-    return { ok: true, modif: Boolean(id), data, n: Date.now() };
+    return { ok: true, modif: Boolean(id), immediat: enregistrementImmediat(), data, n: Date.now() };
   } catch (e) {
     return { erreur: e.message || "Enregistrement impossible.", valeurs: v };
   }

@@ -35,17 +35,14 @@ Répondre à l'utilisateur en français.
   - Recherche par nom : expression exacte, puis mots séparés tolérant les fautes.
   - `lib/genres.js` : genres (anglais) des deux bases -> liste en français.
 - `lib/vinyles.js` + `lib/bd.js` : collection dans une base Postgres **Neon** (table `vinyles`), pour moi
-  seul (pas de comptes). Au premier accès, `lib/bd.js` crée la table et y reprend `data/vinyles.json` ;
-  ensuite ce fichier ne sert plus. Les aperçus Vercel (Preview) ne touchent pas à la base.
-- `lib/github.js` : ancien enregistrement par commit, utilisé seulement sans `DATABASE_URL`.
+  seul (pas de comptes). La table est créée si la base est neuve. Sans `DATABASE_URL` et sur les
+  aperçus Vercel (Preview), la collection est vide et en lecture seule.
 
 ## Variables d'environnement (Vercel → Settings → Environment Variables)
 
 - `APP_PIN` : code d'accès pour modifier la collection.
 - `DATABASE_URL` : base Neon (ajoutée par l'intégration Neon : Vercel → Storage).
-- `GITHUB_TOKEN` (inutile une fois Neon branché) : jeton fine-grained limité au dépôt `vinyles`, Contents: Read and write.
 - `DISCOGS_TOKEN` : jeton personnel Discogs (gratuit), fortement conseillé.
-- Facultatif : `GITHUB_REPO` (défaut `zantec28-svg/vinyles`), `GITHUB_BRANCH` (défaut `main`).
 
 ## Mettre à jour la collection
 
@@ -56,8 +53,7 @@ l'année de sortie originale, le label, le genre et la pochette officielle. Les 
 restent modifiables avant d'enregistrer ; « Ma photo comme pochette » remplace la pochette.
 L'enregistrement est immédiat (pas de redéploiement).
 
-Ne pas modifier `data/vinyles.json` à la main : sans effet une fois Neon branché. Format d'un vinyle
-(mêmes champs dans la table) :
+Format d'un vinyle (colonnes de la table `vinyles`, plus `rang` pour l'ordre d'ajout) :
 
 ```json
 {

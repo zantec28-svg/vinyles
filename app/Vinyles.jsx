@@ -238,7 +238,7 @@ function Formulaire({ cible, code, onEnregistre, onFermer }) {
         <button type="submit" className="btn primary" disabled={enCours || lecture.enCours}>{enCours ? "Enregistrement…" : "Enregistrer"}</button>
         <button type="button" className="btn" onClick={onFermer} disabled={enCours}>Fermer</button>
         <p className={etat?.erreur ? "msg erreur" : "msg"} role="status">
-          {etat?.erreur || (etat?.ok ? `Vinyle ${etat.modif ? "modifié" : "ajouté"}${etat.immediat ? " et enregistré dans la base." : ". Visible après rechargement une fois le site redéployé (~1 min)."}` : "")}
+          {etat?.erreur || (etat?.ok ? `Vinyle ${etat.modif ? "modifié" : "ajouté"} et enregistré.` : "")}
         </p>
       </div>
     </form>

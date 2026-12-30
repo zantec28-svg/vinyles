@@ -1,9 +1,5 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Fichier de données lu sur le serveur : à embarquer dans le déploiement
-  outputFileTracingIncludes: {
-    "/": ["./data/vinyles.json"],
-  },
   async headers() {
     return [
       {

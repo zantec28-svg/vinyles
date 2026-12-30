@@ -37,6 +37,10 @@ Répondre à l'utilisateur en français.
 - `lib/vinyles.js` + `lib/bd.js` : collection dans une base Postgres **Neon** (table `vinyles`), pour moi
   seul (pas de comptes). La table est créée si la base est neuve. Sans `DATABASE_URL` et sur les
   aperçus Vercel (Preview), la collection est vide et en lecture seule.
+- `app/sauvegarde/route.js` + `.github/workflows/sauvegarde.yml` : chaque lundi, GitHub Actions copie la
+  collection (`/sauvegarde`, JSON public) dans `vinyles.json` sur la branche `sauvegarde` (historique = un
+  commit par changement). Ne pas fusionner cette branche. Pour restaurer : réinsérer ces lignes dans la
+  table `vinyles`, dans l'ordre du fichier.
 
 ## Variables d'environnement (Vercel → Settings → Environment Variables)
 

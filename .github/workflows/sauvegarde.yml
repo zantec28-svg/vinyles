@@ -1,0 +1,52 @@
+# Copie hebdomadaire de la collection (base Neon) sur la branche « sauvegarde ».
+# Un commit seulement si quelque chose a changé. Lancement à la main : onglet Actions.
+name: Sauvegarde de la collection
+
+on:
+  schedule:
+    - cron: "23 3 * * 1" # lundi, 3 h 23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency: sauvegarde
+
+jobs:
+  copie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      # GitHub arrête les tâches planifiées d'un dépôt public après 60 jours sans activité.
+      - name: Garder la tâche active
+        run: gh api -X PUT "repos/$GH_REPO/actions/workflows/sauvegarde.yml/enable"
+
+      - name: Lire la collection
+        run: |
+          curl -fsS --retry 5 --retry-all-errors --max-time 30 https://vinyles.pauwels.ovh/sauvegarde -o "$RUNNER_TEMP/vinyles.json"
+          # Une liste vide ou abîmée ne remplace jamais la dernière copie.
+          jq -e 'type == "array" and length > 0 and all(.[]; .id and .artiste and .titre)' "$RUNNER_TEMP/vinyles.json"
+
+      - name: Enregistrer la copie
+        run: |
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GH_REPO}.git"
+          if git ls-remote --exit-code --heads "$url" sauvegarde > /dev/null; then
+            git clone -q --depth 1 --branch sauvegarde "$url" copie
+          else
+            git init -q -b sauvegarde copie
+            git -C copie remote add origin "$url"
+          fi
+          cd copie
+          cp "$RUNNER_TEMP/vinyles.json" vinyles.json
+          # Pas de déploiement Vercel pour cette branche.
+          echo '{ "git": { "deploymentEnabled": false } }' > vercel.json
+          git add -A
+          if git diff --cached --quiet; then echo "Rien de nouveau."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Sauvegarde du $(date +%F) : $(jq length vinyles.json) vinyles"
+          git push -q origin sauvegarde

@@ -246,8 +246,8 @@ function Formulaire({ cible, code, onEnregistre, onFermer }) {
 }
 
 const TRIS = {
+  artiste: ["Artiste A → Z", (a, b) => a.artiste.localeCompare(b.artiste, "fr") || (a.annee || "9999").localeCompare(b.annee || "9999")],
   ajout: ["Derniers ajouts", (a, b) => (b.ajoute || "").localeCompare(a.ajoute || "")],
-  artiste: ["Artiste A → Z", (a, b) => a.artiste.localeCompare(b.artiste, "fr") || (a.annee || "").localeCompare(b.annee || "")],
   recent: ["Année (récent)", (a, b) => (b.annee || "0").localeCompare(a.annee || "0")],
   ancien: ["Année (ancien)", (a, b) => (a.annee || "9999").localeCompare(b.annee || "9999")],
 };
@@ -256,7 +256,7 @@ export default function Vinyles({ data: initial }) {
   const [data, setData] = useState(initial);
   const [ouvert, setOuvert] = useState(null); // null, { nouveau: true } ou un vinyle
   const [genre, setGenre] = useState("tous");
-  const [tri, setTri] = useState("ajout");
+  const [tri, setTri] = useState("artiste");
   const [q, setQ] = useState("");
   const [msg, setMsg] = useState("");
   const [code, setCode] = useState("");
